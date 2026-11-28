@@ -75,53 +75,43 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 4. WEB AUDIO SYNTHESIZER: SWEET BIRTHDAY MUSIC BOX & MELODY
   // ==========================================================================
+  // ==========================================================================
+  // 4. AUDIO PLAYER & SOUNDTRACK SYSTEM
+  // ==========================================================================
+  const audioPlayer = document.getElementById('audioPlayer');
+  const musicPill = document.getElementById('musicPill');
+  const musicToggleBtn = document.getElementById('musicToggleBtn');
+  const musicInfo = document.getElementById('musicInfo');
+  const musicTitle = document.getElementById('musicTitle');
+  const musicStatus = document.getElementById('musicStatus');
+  const trackMenuBtn = document.getElementById('trackMenuBtn');
+  const trackDropdown = document.getElementById('trackDropdown');
+  const trackOptions = document.querySelectorAll('.track-option');
+
   let audioCtx = null;
   let isPlayingMusic = false;
-  let musicTimer = null;
-  const musicPill = document.getElementById('musicPill');
-  const musicStatus = document.getElementById('musicStatus');
+  let currentMode = 'audio'; // 'audio' or 'synth'
+  let synthTimer = null;
 
-  // Happy Birthday notes (frequency in Hz and duration in seconds)
-  const melodyNotes = [
-    { freq: 261.63, dur: 0.35 }, // C4
-    { freq: 261.63, dur: 0.35 }, // C4
-    { freq: 293.66, dur: 0.7  }, // D4
-    { freq: 261.63, dur: 0.7  }, // C4
-    { freq: 349.23, dur: 0.7  }, // F4
-    { freq: 329.63, dur: 1.2  }, // E4
-    
-    { freq: 261.63, dur: 0.35 }, // C4
-    { freq: 261.63, dur: 0.35 }, // C4
-    { freq: 293.66, dur: 0.7  }, // D4
-    { freq: 261.63, dur: 0.7  }, // C4
-    { freq: 392.00, dur: 0.7  }, // G4
-    { freq: 349.23, dur: 1.2  }, // F4
-
-    { freq: 261.63, dur: 0.35 }, // C4
-    { freq: 261.63, dur: 0.35 }, // C4
-    { freq: 523.25, dur: 0.7  }, // C5
-    { freq: 440.00, dur: 0.7  }, // A4
-    { freq: 349.23, dur: 0.7  }, // F4
-    { freq: 329.63, dur: 0.7  }, // E4
-    { freq: 293.66, dur: 1.1  }, // D4
-
-    { freq: 466.16, dur: 0.35 }, // Bb4
-    { freq: 466.16, dur: 0.35 }, // Bb4
-    { freq: 440.00, dur: 0.7  }, // A4
-    { freq: 349.23, dur: 0.7  }, // F4
-    { freq: 392.00, dur: 0.7  }, // G4
-    { freq: 349.23, dur: 1.6  }  // F4
-  ];
+  // Sound effects synthesizer (for chimes, celebrations & fallback synth)
+  function initAudioContext() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
 
   function playTone(freq, dur, startTime, harmonicMultiplier = 1) {
     if (!audioCtx) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
 
-    osc.type = 'triangle'; // Warm, music-box / bell tone
+    osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq * harmonicMultiplier, startTime);
 
-    // Envelope: soft pluck and smooth decay
     gain.gain.setValueAtTime(0.001, startTime);
     gain.gain.linearRampToValueAtTime(0.12, startTime + 0.05);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
@@ -134,60 +124,140 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function playChimeEffect() {
-    initAudioContext();
-    const now = audioCtx.currentTime;
-    [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
-      playTone(f, 0.8, now + idx * 0.1, 1);
-    });
+    try {
+      initAudioContext();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+        playTone(f, 0.7, now + idx * 0.08, 1);
+      });
+    } catch(e) {}
   }
 
-  function startMelodyLoop() {
+  // Synthesizer Birthday Melody
+  const melodyNotes = [
+    { freq: 261.63, dur: 0.35 }, { freq: 261.63, dur: 0.35 }, { freq: 293.66, dur: 0.7 }, { freq: 261.63, dur: 0.7 },
+    { freq: 349.23, dur: 0.7 }, { freq: 329.63, dur: 1.2 },
+    { freq: 261.63, dur: 0.35 }, { freq: 261.63, dur: 0.35 }, { freq: 293.66, dur: 0.7 }, { freq: 261.63, dur: 0.7 },
+    { freq: 392.00, dur: 0.7 }, { freq: 349.23, dur: 1.2 },
+    { freq: 261.63, dur: 0.35 }, { freq: 261.63, dur: 0.35 }, { freq: 523.25, dur: 0.7 }, { freq: 440.00, dur: 0.7 },
+    { freq: 349.23, dur: 0.7 }, { freq: 329.63, dur: 0.7 }, { freq: 293.66, dur: 1.1 },
+    { freq: 466.16, dur: 0.35 }, { freq: 466.16, dur: 0.35 }, { freq: 440.00, dur: 0.7 }, { freq: 349.23, dur: 0.7 },
+    { freq: 392.00, dur: 0.7 }, { freq: 349.23, dur: 1.6 }
+  ];
+
+  function startSynthMelodyLoop() {
     if (!audioCtx) return;
     let accumulatedTime = audioCtx.currentTime + 0.1;
 
     melodyNotes.forEach(note => {
-      // Main melody
       playTone(note.freq, note.dur, accumulatedTime, 1);
-      // Gentle warm sub-octave harmony
       playTone(note.freq / 2, note.dur * 0.9, accumulatedTime, 1);
       accumulatedTime += note.dur * 0.95;
     });
 
-    const totalMelodyDuration = (accumulatedTime - audioCtx.currentTime) * 1000;
-    musicTimer = setTimeout(() => {
-      if (isPlayingMusic) {
-        startMelodyLoop();
+    const totalDur = (accumulatedTime - audioCtx.currentTime) * 1000;
+    synthTimer = setTimeout(() => {
+      if (isPlayingMusic && currentMode === 'synth') {
+        startSynthMelodyLoop();
       }
-    }, totalMelodyDuration + 1200);
+    }, totalDur + 1200);
   }
 
-  function initAudioContext() {
-    if (!audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContext();
+  function playTrack() {
+    initAudioContext();
+    isPlayingMusic = true;
+    musicPill.classList.add('playing');
+    musicStatus.textContent = 'Now Playing • Soft Vibes 💖';
+
+    if (currentMode === 'synth') {
+      if (audioPlayer) audioPlayer.pause();
+      startSynthMelodyLoop();
+    } else if (audioPlayer) {
+      if (synthTimer) clearTimeout(synthTimer);
+      audioPlayer.play().catch(err => {
+        console.log('Playback waiting for user gesture', err);
+      });
     }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+  }
+
+  function pauseTrack() {
+    isPlayingMusic = false;
+    musicPill.classList.remove('playing');
+    musicStatus.textContent = 'Paused • Tap to play';
+
+    if (audioPlayer) audioPlayer.pause();
+    if (synthTimer) clearTimeout(synthTimer);
   }
 
   function toggleMusic() {
-    initAudioContext();
     if (isPlayingMusic) {
-      isPlayingMusic = false;
-      musicPill.classList.remove('playing');
-      musicStatus.textContent = 'Paused • Tap to play';
-      if (musicTimer) clearTimeout(musicTimer);
+      pauseTrack();
     } else {
-      isPlayingMusic = true;
-      musicPill.classList.add('playing');
-      musicStatus.textContent = 'Playing Happy Birthday 🎶';
-      startMelodyLoop();
-      showToast('🎶 Playing Birthday Melody for Malki');
+      playTrack();
+      showToast(`🎶 Playing: ${musicTitle.textContent}`);
     }
   }
 
-  musicPill.addEventListener('click', toggleMusic);
+  if (musicToggleBtn) musicToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMusic();
+  });
+
+  if (musicInfo) musicInfo.addEventListener('click', toggleMusic);
+
+  // Track Switcher Menu
+  if (trackMenuBtn && trackDropdown) {
+    trackMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      trackDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.track-picker-wrap')) {
+        trackDropdown.classList.remove('open');
+      }
+    });
+  }
+
+  trackOptions.forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      trackOptions.forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+
+      const src = opt.getAttribute('data-src');
+      const title = opt.getAttribute('data-title');
+      const type = opt.getAttribute('data-type');
+
+      musicTitle.textContent = title;
+      trackDropdown.classList.remove('open');
+
+      if (type === 'synth') {
+        currentMode = 'synth';
+        if (isPlayingMusic) {
+          playTrack();
+        }
+      } else if (src && audioPlayer) {
+        currentMode = 'audio';
+        audioPlayer.src = src;
+        if (isPlayingMusic) {
+          audioPlayer.play();
+        }
+      }
+
+      showToast(`🎵 Switched to: ${title}`);
+    });
+  });
+
+  // Autoplay on first click anywhere
+  let hasTriggeredAutoplay = false;
+  document.addEventListener('click', () => {
+    if (!hasTriggeredAutoplay && !isPlayingMusic) {
+      hasTriggeredAutoplay = true;
+      playTrack();
+    }
+  }, { once: true });
 
   // ==========================================================================
   // 5. AMBIENT BACKGROUND PARTICLES (PETALS & SPARKLES)

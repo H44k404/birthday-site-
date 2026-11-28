@@ -32,20 +32,50 @@
   <div class="glow-orb orb-2"></div>
   <div class="glow-orb orb-3"></div>
 
-  <!-- Music Player floating widget -->
-  <aside class="music-pill" id="musicPill" title="Toggle Birthday Melody">
-    <button class="music-btn" id="musicToggleBtn" aria-label="Play birthday music">
+  <!-- Music Player floating widget with Multi-Track Selection -->
+  <aside class="music-pill" id="musicPill" title="Birthday Soundtrack">
+    <audio id="audioPlayer" loop preload="auto" src="assets/audio/pal-pal-mashup.mp3"></audio>
+    <button class="music-btn" id="musicToggleBtn" aria-label="Play/Pause soundtrack">
       <div class="music-visualizer" id="musicVisualizer">
         <span class="bar bar-1"></span>
         <span class="bar bar-2"></span>
         <span class="bar bar-3"></span>
         <span class="bar bar-4"></span>
       </div>
-      <i class="fa-solid fa-music music-icon"></i>
+      <i class="fa-solid fa-play music-icon" id="musicPlayIcon"></i>
     </button>
-    <div class="music-info">
-      <span class="music-title">Happy Birthday Malki 🎵</span>
-      <span class="music-status" id="musicStatus">Tap to play melody</span>
+    <div class="music-info" id="musicInfo">
+      <span class="music-title" id="musicTitle">Pal Pal x Ishq x Saiyaara 💖</span>
+      <span class="music-status" id="musicStatus">Tap to play lovely song</span>
+    </div>
+    <div class="track-picker-wrap">
+      <button class="track-menu-btn" id="trackMenuBtn" title="Change song" aria-label="Change song">
+        <i class="fa-solid fa-compact-disc vinyl-icon"></i>
+      </button>
+      <div class="track-dropdown" id="trackDropdown">
+        <div class="dropdown-header">Select Lovely Song 🎵</div>
+        <button class="track-option active" data-src="assets/audio/pal-pal-mashup.mp3" data-title="Pal Pal x Ishq x Saiyaara 💖">
+          <i class="fa-solid fa-heart"></i>
+          <div class="track-meta">
+            <span class="track-name">Pal Pal x Ishq x Saiyaara</span>
+            <span class="track-artist">Romantic Soft Mashup</span>
+          </div>
+        </button>
+        <button class="track-option" data-src="assets/audio/happy-birthday-acoustic.mp3" data-title="Happy Birthday Acoustic 🎂">
+          <i class="fa-solid fa-cake-candles"></i>
+          <div class="track-meta">
+            <span class="track-name">Happy Birthday Acoustic</span>
+            <span class="track-artist">Sweet Guitar Instrumental</span>
+          </div>
+        </button>
+        <button class="track-option" data-type="synth" data-title="Dreamy Music-Box Melody ✨">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <div class="track-meta">
+            <span class="track-name">Music-Box Lullaby</span>
+            <span class="track-artist">Gentle Ambient Chimes</span>
+          </div>
+        </button>
+      </div>
     </div>
   </aside>
 
