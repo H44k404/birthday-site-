@@ -1,0 +1,15 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Temporary test files
+*.tmp
+cake-view.html
+make-cake-view.js
+cake_preview.png
+cake_isolated.png
+
+# Node / local artifacts
+node_modules/
