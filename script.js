@@ -542,6 +542,44 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Silky 3D mouse parallax on hero polaroid fan
+  const polaroidFanContainer = document.querySelector('.hero-polaroid-container');
+  const polaroidFan = document.getElementById('polaroidFan') || document.querySelector('.polaroid-fan');
+
+  if (polaroidFanContainer && polaroidFan) {
+    let currentTiltX = 0, currentTiltY = 0;
+    let targetTiltX = 0, targetTiltY = 0;
+    let isHovering = false;
+
+    polaroidFanContainer.addEventListener('mousemove', (e) => {
+      const rect = polaroidFanContainer.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      targetTiltX = x * 12; // max rotation Y
+      targetTiltY = -y * 8;  // max rotation X
+      isHovering = true;
+    });
+
+    polaroidFanContainer.addEventListener('mouseleave', () => {
+      targetTiltX = 0;
+      targetTiltY = 0;
+      isHovering = false;
+    });
+
+    function updateFanParallax() {
+      currentTiltX += (targetTiltX - currentTiltX) * 0.08;
+      currentTiltY += (targetTiltY - currentTiltY) * 0.08;
+
+      if (isHovering || Math.abs(currentTiltX) > 0.01 || Math.abs(currentTiltY) > 0.01) {
+        polaroidFan.style.transform = `rotateY(${currentTiltX.toFixed(2)}deg) rotateX(${currentTiltY.toFixed(2)}deg)`;
+      } else {
+        polaroidFan.style.transform = '';
+      }
+      requestAnimationFrame(updateFanParallax);
+    }
+    requestAnimationFrame(updateFanParallax);
+  }
+
   // ==========================================================================
   // 9. INTERACTIVE 19 BIRTHDAY CANDLES & CAKE
   // ==========================================================================
