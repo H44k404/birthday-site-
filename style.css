@@ -40,7 +40,422 @@
   --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Base Resets */
+/* ==========================================================================
+   LETTER OPENING GATEWAY OVERLAY (INITIAL PREVIEW & TEAR EXPERIENCE)
+   ========================================================================== */
+body.gate-active {
+  overflow: hidden !important;
+  height: 100vh;
+}
+
+.letter-gate-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #2a113a 0%, #150920 60%, #0a040f 100%);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s, transform 0.8s ease;
+  overflow: hidden;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.letter-gate-overlay.opened {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.08);
+}
+
+.gate-ambient-glow {
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(255, 94, 142, 0.28) 0%, rgba(168, 85, 247, 0.15) 50%, transparent 70%);
+  filter: blur(80px);
+  pointer-events: none;
+  animation: pulseGlow 5s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  100% { transform: scale(1.15); opacity: 0.9; }
+}
+
+.gate-envelope-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1200px;
+  width: 100%;
+  max-width: min(92vw, 440px);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* 3D Realistic Letter Envelope */
+.gate-envelope {
+  position: relative;
+  width: 100%;
+  max-width: min(92vw, 420px);
+  height: 275px;
+  background: linear-gradient(145deg, #fff2f6 0%, #ffd9e7 50%, #fbc2d6 100%);
+  border-radius: 14px;
+  box-shadow: 
+    0 25px 60px rgba(0, 0, 0, 0.65), 
+    0 0 35px rgba(255, 94, 142, 0.3),
+    inset 0 1px 4px rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  margin: 0 auto;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.letter-gate-overlay.opening .envelope-tear-strip {
+  opacity: 0;
+  transform: translateY(-50%) scale(1.15);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.gate-envelope:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.75), 0 0 45px rgba(255, 94, 142, 0.4);
+}
+
+/* Envelope Top Flap */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  background: linear-gradient(180deg, #ffd1e3 0%, #f8b4ce 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 5;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.letter-gate-overlay.opening .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+/* Sliding Letter Preview inside pocket (hidden until opened) */
+.envelope-pocket {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  right: 15px;
+  bottom: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.letter-gate-overlay.opening .envelope-pocket {
+  opacity: 1;
+}
+
+.letter-card-preview {
+  background: #ffffff;
+  border-radius: 8px;
+  width: 90%;
+  height: 85%;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  border: 1px dashed rgba(255, 94, 142, 0.4);
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.letter-gate-overlay.opening .letter-card-preview {
+  transform: translateY(-60px) scale(1.05);
+}
+
+.preview-crown {
+  font-size: 1.6rem;
+  margin-bottom: 0.2rem;
+}
+
+.preview-to {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: #831843;
+  font-weight: 700;
+}
+
+.preview-tagline {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+.preview-stars {
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+}
+
+/* Front Decorative Folds with Soft Pastel Texture */
+.envelope-front-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  background: linear-gradient(0deg, #f7bed4 0%, #ffd9e7 100%);
+  clip-path: polygon(0 100%, 100% 100%, 50% 0);
+  z-index: 3;
+}
+
+.envelope-front-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 140px;
+  height: 100%;
+  background: linear-gradient(90deg, #f2afcb 0%, #ffd9e7 100%);
+  clip-path: polygon(0 0, 0 100%, 100% 50%);
+  z-index: 4;
+}
+
+.envelope-front-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 140px;
+  height: 100%;
+  background: linear-gradient(-90deg, #f2afcb 0%, #ffd9e7 100%);
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  z-index: 4;
+}
+
+/* Perforated Tear Strip with Wax Seal */
+.envelope-tear-strip {
+  position: absolute;
+  top: 45%;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.tear-stitch-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-top: 2px dashed rgba(190, 24, 93, 0.45);
+  z-index: 0;
+}
+
+/* Wax Seal Button (Interactive & Touch-friendly) */
+.wax-seal-button {
+  position: relative;
+  z-index: 2;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f43f5e 0%, #be123c 60%, #881337 100%);
+  border: none;
+  cursor: pointer;
+  box-shadow: 
+    0 8px 25px rgba(136, 19, 55, 0.7),
+    0 0 25px rgba(244, 63, 94, 0.5),
+    inset 0 2px 4px rgba(255, 255, 255, 0.6),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wax-seal-button:hover {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 
+    0 12px 35px rgba(136, 19, 55, 0.85),
+    0 0 35px rgba(244, 63, 94, 0.7);
+}
+
+.wax-seal-button:active {
+  transform: scale(0.95);
+}
+
+.wax-seal-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.seal-monogram {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.seal-sub {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #fde047;
+  letter-spacing: 0.5px;
+}
+
+.seal-glow-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed rgba(254, 240, 138, 0.6);
+  animation: rotateRing 8s linear infinite;
+  pointer-events: none;
+}
+
+.tear-prompt-tag {
+  margin-top: 10px;
+  background: rgba(26, 15, 36, 0.9);
+  border: 1px solid rgba(255, 94, 142, 0.45);
+  color: #fff;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  animation: bounceHint 2s infinite ease-in-out alternate;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Foiled Envelope Label */
+.envelope-label {
+  position: absolute;
+  bottom: 10px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5rem;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.label-stamp {
+  flex-shrink: 0;
+  width: 40px;
+  height: 48px;
+  background: #ffffff;
+  border: 2px dashed rgba(190, 24, 93, 0.5);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #be123c;
+  font-size: 0.62rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  transform: rotate(3deg);
+}
+
+.label-stamp i {
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+}
+
+.label-recipient {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  min-width: 0;
+  flex: 1;
+}
+
+.label-title {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #be185d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.label-name {
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #831843;
+  line-height: 1.1;
+}
+
+.label-note {
+  font-size: 0.65rem;
+  color: #475569;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gate-instruction {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 0.5rem;
+  line-height: 1.45;
+}
+
+.gate-instruction i {
+  color: var(--gold);
+}
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -50,7 +465,9 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
-  overflow-x: hidden;
+  overflow-x: hidden !important;
+  max-width: 100vw;
+  width: 100%;
 }
 
 body {
@@ -60,7 +477,9 @@ body {
   line-height: 1.6;
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: hidden !important;
+  max-width: 100vw;
+  width: 100%;
   background-image: 
     radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.18) 0%, transparent 40%),
     radial-gradient(circle at 90% 70%, rgba(255, 94, 142, 0.18) 0%, transparent 45%),
@@ -561,6 +980,8 @@ body {
   padding: 6rem 0;
   position: relative;
   z-index: 2;
+  max-width: 100vw;
+  overflow-x: hidden;
 }
 
 .section-badge {
@@ -2282,7 +2703,7 @@ body {
 
   .nav-links {
     position: fixed;
-    top: 65px;
+    top: 60px;
     left: 0;
     width: 100%;
     background: rgba(18, 9, 25, 0.98);
@@ -2303,6 +2724,21 @@ body {
     display: block;
   }
 
+  .gate-envelope {
+    width: 100%;
+    max-width: 340px;
+    height: 240px;
+  }
+
+  .wax-seal-button {
+    width: 66px;
+    height: 66px;
+  }
+
+  .seal-monogram {
+    font-size: 1.6rem;
+  }
+
   .envelope-card {
     padding: 1.8rem;
   }
@@ -2310,14 +2746,140 @@ body {
   .music-pill {
     bottom: 1rem;
     right: 1rem;
-    padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+    padding: 0.4rem 0.6rem 0.4rem 0.4rem;
   }
   
   .music-info {
     display: none;
   }
 
+  .track-dropdown {
+    width: min(250px, calc(100vw - 2rem));
+  }
+
   .cake-stage {
-    transform: scale(0.9);
+    transform: scale(0.92);
+  }
+
+  .polaroid-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .gate-envelope-wrap {
+    width: 100%;
+    max-width: min(92vw, 340px);
+    padding: 0;
+  }
+
+  .gate-envelope {
+    width: 100%;
+    max-width: 100%;
+    height: 225px;
+    margin: 0 auto;
+  }
+
+  .wax-seal-button {
+    width: 60px;
+    height: 60px;
+  }
+
+  .seal-monogram {
+    font-size: 1.4rem;
+  }
+
+  .tear-prompt-tag {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.7rem;
+    margin-top: 6px;
+  }
+
+  .envelope-flap {
+    height: 112px;
+  }
+
+  .envelope-front-bottom {
+    height: 112px;
+  }
+
+  .envelope-front-left, .envelope-front-right {
+    width: 95px;
+  }
+
+  .envelope-label {
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .label-stamp {
+    width: 34px;
+    height: 42px;
+    font-size: 0.55rem;
+  }
+
+  .label-title {
+    font-size: 0.54rem;
+    letter-spacing: 0.4px;
+  }
+
+  .label-name {
+    font-size: 1.35rem;
+  }
+
+  .label-note {
+    font-size: 0.58rem;
+  }
+
+  .gate-instruction {
+    font-size: 0.82rem;
+    padding: 0 0.5rem;
+    margin-top: 1.2rem;
+  }
+
+  .hero-title {
+    font-size: 2.2rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .polaroid-fan {
+    transform: scale(0.82);
+    transform-origin: top center;
+    margin-bottom: -60px;
+  }
+
+  .cake-showcase {
+    transform: scale(0.76);
+    transform-origin: center;
+    margin-bottom: -20px;
+  }
+
+  .lightbox-caption-bar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .polaroid-grid {
+    grid-template-columns: 1fr;
+    max-width: 290px;
+    margin: 0 auto;
+  }
+
+  .reasons-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wish-wall-grid {
+    grid-template-columns: 1fr;
   }
 }

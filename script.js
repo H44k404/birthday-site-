@@ -73,9 +73,6 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   // ==========================================================================
-  // 4. WEB AUDIO SYNTHESIZER: SWEET BIRTHDAY MUSIC BOX & MELODY
-  // ==========================================================================
-  // ==========================================================================
   // 4. AUDIO PLAYER & SOUNDTRACK SYSTEM
   // ==========================================================================
   const audioPlayer = document.getElementById('audioPlayer');
@@ -92,6 +89,122 @@ document.addEventListener('DOMContentLoaded', () => {
   let isPlayingMusic = false;
   let currentMode = 'audio'; // 'audio' or 'synth'
   let synthTimer = null;
+
+  // ==========================================================================
+  // ENVELOPE / LETTER OPENING GATEWAY LOGIC
+  // ==========================================================================
+  const letterGate = document.getElementById('letterGate');
+  const openLetterBtn = document.getElementById('openLetterBtn');
+  const tearPromptTag = document.getElementById('tearPromptTag');
+  const gateEnvelope = document.getElementById('gateEnvelope');
+  let isGateOpened = false;
+
+  function playPaperTearEffect() {
+    try {
+      initAudioContext();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      // Noise buffer for realistic crisp paper tear
+      const bufferSize = audioCtx.sampleRate * 0.22;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1600, now);
+      filter.Q.setValueAtTime(2.5, now);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      noise.start(now);
+
+      // Sweet celebratory chimes accompanying the unsealing
+      [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, idx) => {
+        playTone(f, 0.9, now + 0.12 + idx * 0.08, 1);
+      });
+    } catch(e) {}
+  }
+
+  function openBirthdayLetter() {
+    if (isGateOpened) return;
+    isGateOpened = true;
+
+    // 1. Play paper tear & chime sound effect
+    playPaperTearEffect();
+
+    // 2. Visual opening: fold flap & slide letter preview
+    if (letterGate) {
+      letterGate.classList.add('opening');
+    }
+
+    // 3. Erupt colorful confetti & sparkles
+    triggerCelebrationConfetti();
+
+    // 4. Start playing calm sweet birthday song with smooth volume fade-in
+    if (audioPlayer) {
+      currentMode = 'audio';
+      audioPlayer.src = 'assets/audio/happy-birthday-calm.mp3';
+      audioPlayer.volume = 0;
+      audioPlayer.play().then(() => {
+        let vol = 0;
+        const fade = setInterval(() => {
+          vol += 0.05;
+          if (vol >= 0.8) {
+            vol = 0.8;
+            clearInterval(fade);
+          }
+          audioPlayer.volume = vol;
+        }, 60);
+      }).catch(err => {
+        console.log('Audio autoplay prevented:', err);
+      });
+
+      isPlayingMusic = true;
+      if (musicPill) musicPill.classList.add('playing');
+      if (musicTitle) musicTitle.textContent = 'Calm Birthday Melody 🎂';
+      if (musicStatus) musicStatus.textContent = 'Now Playing • Soft Vibes 💖';
+    }
+
+    // 5. Stage 2: smooth fade-out of gate and unlock page scrolling
+    setTimeout(() => {
+      if (letterGate) {
+        letterGate.classList.add('opened');
+      }
+      document.body.classList.remove('gate-active');
+      showToast('💌 Special delivery for Malki opened! Happy 19th Birthday! 💖✨');
+    }, 700);
+
+    setTimeout(() => {
+      if (letterGate) letterGate.style.display = 'none';
+    }, 1500);
+  }
+
+  if (openLetterBtn) openLetterBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openBirthdayLetter();
+  });
+  if (tearPromptTag) tearPromptTag.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openBirthdayLetter();
+  });
+  if (gateEnvelope) {
+    gateEnvelope.addEventListener('click', () => {
+      if (!isGateOpened) openBirthdayLetter();
+    });
+  }
 
   // Sound effects synthesizer (for chimes, celebrations & fallback synth)
   function initAudioContext() {
@@ -250,14 +363,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Autoplay on first click anywhere
+  // Fallback audio resumption if paused
   let hasTriggeredAutoplay = false;
   document.addEventListener('click', () => {
-    if (!hasTriggeredAutoplay && !isPlayingMusic) {
+    if (isGateOpened && !hasTriggeredAutoplay && !isPlayingMusic) {
       hasTriggeredAutoplay = true;
       playTrack();
     }
-  }, { once: true });
+  });
 
   // ==========================================================================
   // 5. AMBIENT BACKGROUND PARTICLES (PETALS & SPARKLES)

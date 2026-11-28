@@ -24,7 +24,74 @@
   <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="theme-rose">
+<body class="theme-rose gate-active">
+
+  <!-- ENVELOPE / LETTER OPENING GATEWAY OVERLAY -->
+  <div class="letter-gate-overlay" id="letterGate">
+    <div class="gate-ambient-glow"></div>
+    <div class="gate-stars-field"></div>
+
+    <div class="gate-envelope-wrap" id="gateEnvelopeWrap">
+      
+      <!-- Realistic 3D Envelope -->
+      <div class="gate-envelope" id="gateEnvelope">
+        <!-- Envelope Flap (top triangle that folds open) -->
+        <div class="envelope-flap" id="envelopeFlap"></div>
+
+        <!-- Envelope Body Interior & Sliding Letter Preview -->
+        <div class="envelope-pocket">
+          <div class="letter-card-preview" id="letterCardPreview">
+            <span class="preview-crown">👑</span>
+            <span class="preview-to">For Dearest Malki</span>
+            <span class="preview-tagline">A 19th Birthday Celebration Like No Other</span>
+            <span class="preview-stars">✨ 💖 ✨</span>
+          </div>
+        </div>
+
+        <!-- Envelope Front Scallop Folds -->
+        <div class="envelope-front-left"></div>
+        <div class="envelope-front-right"></div>
+        <div class="envelope-front-bottom"></div>
+
+        <!-- Perforated Tear Strip / Wax Seal Header -->
+        <div class="envelope-tear-strip" id="envelopeTearStrip">
+          <div class="tear-stitch-line"></div>
+          
+          <!-- Wax Seal Centerpiece (Interactive Button) -->
+          <button class="wax-seal-button" id="openLetterBtn" aria-label="Tear and open letter for Malki">
+            <div class="wax-seal-inner">
+              <span class="seal-monogram">M</span>
+              <span class="seal-sub">19</span>
+            </div>
+            <div class="seal-glow-ring"></div>
+          </button>
+
+          <div class="tear-prompt-tag" id="tearPromptTag">
+            <span class="tear-icon">✂️</span>
+            <span class="tear-text">Tap Seal to Tear & Open</span>
+            <span class="tear-sparkle">✨</span>
+          </div>
+        </div>
+
+        <!-- Envelope Address / Foiled Label -->
+        <div class="envelope-label">
+          <div class="label-stamp">
+            <i class="fa-solid fa-heart"></i>
+            <span>NOV 28</span>
+          </div>
+          <div class="label-recipient">
+            <span class="label-title">Confidential • Hand-Delivered</span>
+            <span class="label-name">Miss Malki</span>
+            <span class="label-note">Happy 19th Birthday • To My Favorite Person</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="gate-instruction">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Tap the seal to open your special 19th birthday letter
+      </p>
+    </div>
+  </div>
 
   <!-- Background Animated Glow Canvas & Floating Particles -->
   <canvas id="ambient-canvas"></canvas>
@@ -34,7 +101,7 @@
 
   <!-- Music Player floating widget with Multi-Track Selection -->
   <aside class="music-pill" id="musicPill" title="Birthday Soundtrack">
-    <audio id="audioPlayer" loop preload="auto" src="assets/audio/pal-pal-mashup.mp3"></audio>
+    <audio id="audioPlayer" loop preload="auto" src="assets/audio/happy-birthday-calm.mp3"></audio>
     <button class="music-btn" id="musicToggleBtn" aria-label="Play/Pause soundtrack">
       <div class="music-visualizer" id="musicVisualizer">
         <span class="bar bar-1"></span>
@@ -45,8 +112,8 @@
       <i class="fa-solid fa-play music-icon" id="musicPlayIcon"></i>
     </button>
     <div class="music-info" id="musicInfo">
-      <span class="music-title" id="musicTitle">Pal Pal x Ishq x Saiyaara 💖</span>
-      <span class="music-status" id="musicStatus">Tap to play lovely song</span>
+      <span class="music-title" id="musicTitle">Calm Birthday Melody 🎂</span>
+      <span class="music-status" id="musicStatus">Playing sweet birthday song</span>
     </div>
     <div class="track-picker-wrap">
       <button class="track-menu-btn" id="trackMenuBtn" title="Change song" aria-label="Change song">
@@ -54,18 +121,18 @@
       </button>
       <div class="track-dropdown" id="trackDropdown">
         <div class="dropdown-header">Select Lovely Song 🎵</div>
-        <button class="track-option active" data-src="assets/audio/pal-pal-mashup.mp3" data-title="Pal Pal x Ishq x Saiyaara 💖">
+        <button class="track-option active" data-src="assets/audio/happy-birthday-calm.mp3" data-title="Calm Birthday Melody 🎂">
+          <i class="fa-solid fa-cake-candles"></i>
+          <div class="track-meta">
+            <span class="track-name">Calm Birthday Melody</span>
+            <span class="track-artist">Peaceful Piano & Acoustic</span>
+          </div>
+        </button>
+        <button class="track-option" data-src="assets/audio/pal-pal-mashup.mp3" data-title="Pal Pal x Ishq x Saiyaara 💖">
           <i class="fa-solid fa-heart"></i>
           <div class="track-meta">
             <span class="track-name">Pal Pal x Ishq x Saiyaara</span>
             <span class="track-artist">Romantic Soft Mashup</span>
-          </div>
-        </button>
-        <button class="track-option" data-src="assets/audio/happy-birthday-acoustic.mp3" data-title="Happy Birthday Acoustic 🎂">
-          <i class="fa-solid fa-cake-candles"></i>
-          <div class="track-meta">
-            <span class="track-name">Happy Birthday Acoustic</span>
-            <span class="track-artist">Sweet Guitar Instrumental</span>
           </div>
         </button>
         <button class="track-option" data-type="synth" data-title="Dreamy Music-Box Melody ✨">
