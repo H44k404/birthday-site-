@@ -1080,6 +1080,16 @@ body {
   padding-right: 0.2rem;
 }
 
+.nickname-tag {
+  font-family: var(--font-hand);
+  font-size: 0.65em;
+  font-weight: 700;
+  color: var(--gold);
+  vertical-align: middle;
+  display: inline-block;
+  letter-spacing: 0;
+}
+
 .hero-subtitle {
   font-size: 1.15rem;
   color: var(--text-muted);
